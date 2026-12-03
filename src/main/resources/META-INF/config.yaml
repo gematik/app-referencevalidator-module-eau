@@ -1,8 +1,8 @@
-configSpecVersion: '3.0'
+configSpecVersion: "3.0"
 name: eau
-author: 'gematik GmbH'
+author: "gematik GmbH"
 description: "Reference Validator Module for the specification 'Informationstechnische Systeme in Krankenhäusern (ISIK)'"
-version: '3.0'
+version: "${project.version}"
 specUrl: "https://simplifier.net/packages/de.gematik.isik"
 errorOnUnknownProfile: true
 anyExtensionsAllowed: false
@@ -14,14 +14,31 @@ ignoredCodeSystems:
 ignoredValueSets:
 
 globalSuppressionRules:
+  - ruleId: "ERP-SLICE-METAPROFILE-001"
+    messagePattern: ".*does not match any known slice.*meta.profile.*"
+    reason: "Known transition issue for multiple meta.profile entries in e-Rezept context"
+  - ruleId: "ERP-SLICE-METAPROFILE-002"
+    messagePattern: ".*stimmt mit keinem bekannten Slice.*meta.profile.*"
+    reason: "Known transition issue for multiple meta.profile entries in e-Rezept context"
+  - ruleId: "GLOBAL-SORT-001"
+    messagePattern: ".*__sorted.*"
+    reason: "Sort-order warnings not actionable"
 
 messageTransformations:
+  meta_profile_slice_to_error:
+    - severityLevelFrom: "information"
+      severityLevelTo: "error"
+      locatorString: "does not match any known slice"
+      messageLocationRegex: "meta.profile"
+    - severityLevelFrom: "information"
+      severityLevelTo: "error"
+      locatorString: "stimmt mit keinem bekannten Slice"
+      messageLocationRegex: "meta.profile"
   ignore_terminology_server_errors:
     - severityLevelFrom: "error"
       severityLevelTo: "information"
       messageLocationRegex: ".*"
       messageId: "Error_validating_code_running_without_terminology_services"
-
   ignore_match_multiple_slices:
     - severityLevelFrom: "error"
       severityLevelTo: "information"
@@ -29,6 +46,46 @@ messageTransformations:
       messageId: "Validation_VAL_Profile_MatchMultiple"
 
 packageGroups:
+  kbv.ita.eau.1.0.2:
+    packages:
+      - "kbv.ita.eau-1.0.2.tgz"
+      - "gematik.kbv.eau.sfhir.cs.vs-1.0.0.tgz"
+      - "kbv.ita.for-1.0.3.tgz"
+      - "kbv.basis-1.1.3.tgz"
+      - "de.basisprofil.r4-0.9.13.tgz"
+    messageTransformations:
+      ["ignore_terminology_server_errors", "ignore_match_multiple_slices", "meta_profile_slice_to_error"]
+
+  kbv.ita.eau.1.1.1:
+    packages:
+      - "kbv.ita.eau-1.1.1.tgz"
+      - "gematik.kbv.eau.sfhir.cs.vs-1.1.0.tgz"
+      - "kbv.ita.for-1.1.0.tgz"
+      - "kbv.basis-1.3.0.tgz"
+      - "de.basisprofil.r4-1.3.2.tgz"
+    messageTransformations:
+      ["ignore_terminology_server_errors", "ignore_match_multiple_slices", "meta_profile_slice_to_error"]
+
+  kbv.ita.eau.1.1.1-from-10-2024:
+    packages:
+      - "kbv.ita.eau-1.1.1.tgz"
+      - "gematik.kbv.eau.sfhir.cs.vs-1.2.0.tgz" # Update KBV_CS_SFHIR_KBV_DMP --> 1.06, KBV_CS_SFHIR_KBV_PERSONENGRUPPE --> 1.03
+      - "kbv.ita.for-1.1.0.tgz"
+      - "kbv.basis-1.3.0.tgz"
+      - "de.basisprofil.r4-1.3.2.tgz"
+    messageTransformations:
+      ["ignore_terminology_server_errors", "ignore_match_multiple_slices", "meta_profile_slice_to_error"]
+
+  kbv.ita.eau.1.2.0:
+    packages:
+      - "kbv.ita.eau-1.2.0.tgz"
+      - "gematik.kbv.eau.sfhir.cs.vs-1.2.0.tgz"
+      - "kbv.ita.for-1.2.0.tgz"
+      - "kbv.basis-1.7.0.tgz"
+      - "de.basisprofil.r4-1.5.2.tgz"
+    messageTransformations:
+      ["ignore_terminology_server_errors", "ignore_match_multiple_slices", "meta_profile_slice_to_error"]
+
   kbv.ita.eau.1.2.1:
     packages:
       - "kbv.ita.eau-1.2.1.tgz"
@@ -37,35 +94,61 @@ packageGroups:
       - "kbv.basis-1.7.0.tgz"
       - "de.basisprofil.r4-1.5.2.tgz"
       - "hl7.terminology.r4-7.1.0.tgz"
-    messageTransformations: [ "ignore_terminology_server_errors", "ignore_match_multiple_slices" ]
+    messageTransformations:
+      ["ignore_terminology_server_errors", "ignore_match_multiple_slices", "meta_profile_slice_to_error"]
 
 profileFamilies:
-  kbv_ita_eau-1.2.1:
+  eau_date_specific:
     canonicalBase: "https://fhir.kbv.de/StructureDefinition"
     defaultVersion: "1.2"
     versions:
+      "1.0.2":
+        groups:
+          - packageGroupName: kbv.ita.eau.1.0.2
+            validFrom: "2021-07-01"
+            validTill: "2023-12-31" # Overlap, cf. https://update.kbv.de/ita-update/DigitaleMuster/eAU/KBV_ITA_VGEX_Technische_Anlage_eAU.pdf
+      "1.1.0":
+        groups:
+          - packageGroupName: kbv.ita.eau.1.1.1
+            validFrom: "2023-07-01"
+            validTill: "2024-09-30"
+          - packageGroupName: kbv.ita.eau.1.1.1-from-10-2024
+            validFrom: "2024-10-01"
+            validTill: "2026-06-30"
       "1.2":
         groups:
+          - packageGroupName: kbv.ita.eau.1.2.0
+            validFrom: "2025-10-01"
+            validTill: "2026-01-26"
           - packageGroupName: kbv.ita.eau.1.2.1
             validFrom: "2026-01-27"
     profiles:
       KBV_PR_EAU_Bundle:
-        validityDateSourceByVersion:
-          "1.2": "Bundle.entry.resource.where(meta.profile.contains('KBV_PR_EAU_Composition')).date"
+        validityDateSource: "Bundle.entry.resource.where(meta.profile.contains('KBV_PR_EAU_Composition')).date"
       KBV_PR_EAU_Composition:
-        validityDateSourceByVersion:
-          "1.2": "date"
+        validityDateSource: "date"
+      KBV_PR_EAU_Storno_Bundle:
+        validityDateSource: "Bundle.entry.resource.where(meta.profile.contains('KBV_PR_EAU_Storno_Composition')).date"
+      KBV_PR_EAU_Storno_Composition:
+        validityDateSource: "date"
+
+  eau_date_independent:
+    canonicalBase: "https://fhir.kbv.de/StructureDefinition"
+    defaultVersion: "1.2"
+    versions:
+      "1.0.2":
+        groups:
+          - packageGroupName: kbv.ita.eau.1.0.2
+      "1.1.0":
+        groups:
+          - packageGroupName: kbv.ita.eau.1.1.1-from-10-2024
+      "1.2":
+        groups:
+          - packageGroupName: kbv.ita.eau.1.2.1
+    profiles:
       KBV_PR_EAU_Condition_AU: {}
       KBV_PR_EAU_Condition_ICD: {}
       KBV_PR_EAU_Condition_Text: {}
       KBV_PR_EAU_ServiceRequest_steps: {}
       KBV_PR_EAU_Storno: {}
-      KBV_PR_EAU_Storno_Bundle:
-        validityDateSourceByVersion:
-          "1.2": "Bundle.entry.resource.where(meta.profile.contains('KBV_PR_EAU_Storno_Composition')).date"
-      KBV_PR_EAU_Storno_Composition:
-        validityDateSourceByVersion:
-          "1.2": "date"
       KBV_PR_EAU_health_insurance_Practitioner: {}
-
-

@@ -1,0 +1,5 @@
+kbv.ita.eau#1.0.2:
+  - KBV_PR_EAU_Condition_AU.json:
+    - Replace the double-quoted FHIRPath string literal in constraint correctDate with a single-quoted literal.
+  - KBV_PR_EAU_ServiceRequest_steps.json:
+    - Replace the double-quoted FHIRPath string literals in constraint Kein-text-bei-anderen with single-quoted literals.
